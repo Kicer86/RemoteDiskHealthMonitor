@@ -107,7 +107,7 @@ HttpServer::HttpServer(std::string_view agentName, unsigned int port)
     m_impl->server.Get("/api/v1/info", [this](const httplib::Request&, httplib::Response& res) {
         nlohmann::json j = {
             {"name", m_impl->agentName},
-            {"version", "1.0.0"},
+            {"version", RDHM_APP_VERSION},
             {"protocol", static_cast<int>(VersionOfProtocol)}
         };
         res.set_content(j.dump(), "application/json");
