@@ -6,6 +6,7 @@
 #include <cstring>
 #include <iostream>
 #include <mutex>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <thread>
@@ -37,7 +38,7 @@ namespace
     struct ProbeEntry
     {
         std::unique_ptr<IProbe> probe;
-        std::chrono::steady_clock::time_point lastRefresh{};
+        std::optional<std::chrono::steady_clock::time_point> lastRefresh{};   // empty: never refreshed
     };
 
     DiskSummary buildSummary(const Disk& disk, const std::vector<ProbeStatus>& probeStatuses)
@@ -109,7 +110,7 @@ namespace
             if (proactiveOnly && !policy.proactiveCollection)
                 continue;
 
-            if ((now - entry.lastRefresh) >= policy.interval)
+            if (!entry.lastRefresh || (now - *entry.lastRefresh) >= policy.interval)
             {
                 entry.probe->Refresh(disks);
                 entry.lastRefresh = now;
