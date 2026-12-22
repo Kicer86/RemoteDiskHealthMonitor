@@ -95,55 +95,25 @@ function(_replace_in_file path pattern replacement)
     endif()
 endfunction()
 
-function(_collect_changelog_lines out_var)
+# Formats release notes as one "<bullet><text>" line per note. Works on plain strings
+# instead of CMake lists, so notes may safely contain semicolons and brackets.
+function(_format_changes bullet out_var)
     set(notes "${RELEASE_NOTES_TEXT}")
-    string(REPLACE "\r\n" "\n" notes "${notes}")
     string(REPLACE "\r" "\n" notes "${notes}")
-    string(REGEX MATCHALL "[^\n]+" raw_lines "${notes}")
+    string(REGEX REPLACE "[ \t]*\n[ \t\n]*" "\n" notes "${notes}")
+    string(STRIP "${notes}" notes)
 
-    set(lines "")
-    foreach(line IN LISTS raw_lines)
-        string(STRIP "${line}" line)
-        if(line STREQUAL "")
-            continue()
-        endif()
-
-        string(REGEX REPLACE "^[-*][ \t]+" "" line "${line}")
-        string(REGEX REPLACE "^[0-9]+\\.[ \t]+" "" line "${line}")
-        string(STRIP "${line}" line)
-
-        if(NOT line STREQUAL "")
-            list(APPEND lines "${line}")
-        endif()
-    endforeach()
-
-    if(NOT lines)
-        list(APPEND lines "Release version ${PROJECT_PACKAGE_VERSION}.")
+    if(notes STREQUAL "")
+        set(notes "Release version ${PROJECT_PACKAGE_VERSION}.")
     endif()
 
-    set(${out_var} "${lines}" PARENT_SCOPE)
-endfunction()
+    set(notes "\n${notes}")
+    string(REGEX REPLACE "\n[-*][ \t]+" "\n" notes "${notes}")
+    string(REGEX REPLACE "\n[0-9]+\\.[ \t]+" "\n" notes "${notes}")
+    string(REPLACE "\n" "\n${bullet}" notes "${notes}")
+    string(SUBSTRING "${notes}" 1 -1 notes)
 
-function(_format_debian_changes out_var)
-    _collect_changelog_lines(lines)
-
-    set(changes "")
-    foreach(line IN LISTS lines)
-        string(APPEND changes "  * ${line}\n")
-    endforeach()
-
-    set(${out_var} "${changes}" PARENT_SCOPE)
-endfunction()
-
-function(_format_rpm_changes out_var)
-    _collect_changelog_lines(lines)
-
-    set(changes "")
-    foreach(line IN LISTS lines)
-        string(APPEND changes "- ${line}\n")
-    endforeach()
-
-    set(${out_var} "${changes}" PARENT_SCOPE)
+    set(${out_var} "${notes}" PARENT_SCOPE)
 endfunction()
 
 function(_sync_debian_changelog component)
@@ -180,11 +150,12 @@ function(_sync_debian_changelog component)
     endif()
 
     string(TIMESTAMP debian_date "%a, %d %b %Y %H:%M:%S +0000" UTC)
-    _format_debian_changes(debian_changes)
+    _format_changes("  * " debian_changes)
     set(new_entry
 "${component} (${expected_version}) unstable; urgency=medium
 
 ${debian_changes}
+
  -- ${maintainer}  ${debian_date}
 
 ")
@@ -208,12 +179,13 @@ function(_sync_rpm_changelog component maintainer)
     endif()
 
     string(TIMESTAMP rpm_date "%a %b %d %Y" UTC)
-    _format_rpm_changes(rpm_changes)
+    _format_changes("- " rpm_changes)
     set(new_changelog
 "%changelog
 * ${rpm_date} ${maintainer} - ${expected_version}
-${rpm_changes}")
-    string(REGEX REPLACE "%changelog\n" "${new_changelog}" updated_spec "${spec}")
+${rpm_changes}
+")
+    string(REPLACE "%changelog\n" "${new_changelog}" updated_spec "${spec}")
     _write_if_changed("${spec_path}" "${updated_spec}")
 endfunction()
 

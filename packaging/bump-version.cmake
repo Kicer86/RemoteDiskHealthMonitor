@@ -30,7 +30,8 @@ if(DEFINED CHANGELOG_FILE AND NOT CHANGELOG_FILE STREQUAL "")
 endif()
 
 if(DEFINED CHANGELOG_TEXT AND NOT CHANGELOG_TEXT STREQUAL "")
-    list(APPEND changelog_args "-DCHANGELOG_TEXT=${CHANGELOG_TEXT}")
+    string(REPLACE ";" "\\;" escaped_changelog_text "${CHANGELOG_TEXT}")
+    list(APPEND changelog_args "-DCHANGELOG_TEXT=${escaped_changelog_text}")
     set(has_changelog_notes TRUE)
 endif()
 
@@ -80,4 +81,3 @@ execute_process(
 if(NOT verify_result EQUAL 0)
     message(FATAL_ERROR "Package metadata verification failed")
 endif()
-
