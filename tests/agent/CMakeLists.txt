@@ -1,6 +1,7 @@
 
 add_executable(agentTests
     BtrfsDetectorTests.cpp
+    BtrfsScrubProbeTests.cpp
     BtrfsScrubStatusReaderTests.cpp
     DiscStatusCalculatorTests.cpp
     DiskTests.cpp
@@ -16,11 +17,13 @@ add_executable(agentTests
     ${PROJECT_SOURCE_DIR}/src/agent/OutputParsersUtils.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/SmartHealthAnalyzer.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsDetector.cpp
+    ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubProbe.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubStatusReader.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/DmesgParser.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/LinuxDiskCollector.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/LsblkOutputParser.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/SmartCtlOutputParser.cpp
+    IBtrfsScrubStatusReaderMock.h
     IPartitionsManagerMock.h
     IProbeMock.h
     ISmartReaderMock.h
