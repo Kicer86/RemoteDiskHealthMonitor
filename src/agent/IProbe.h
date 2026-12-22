@@ -26,6 +26,9 @@ public:
     [[nodiscard]] virtual RefreshPolicy GetRefreshPolicy() const = 0;
     virtual void Refresh(const std::vector<Disk>& disks) = 0;
 
+    // Probes which are meaningful only for some of the disks should override this method
+    [[nodiscard]] virtual bool AppliesTo(const Disk&) const { return true; }
+
     [[nodiscard]] virtual GeneralHealth::Health GetStatus(const Disk& _disk) const = 0;
     [[nodiscard]] virtual nlohmann::json GetRawData(const Disk& _disk) const = 0;
 };
