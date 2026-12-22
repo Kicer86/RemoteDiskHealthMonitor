@@ -40,7 +40,7 @@ network via mDNS/ZeroConf and displays disk health status in real time.
 %{_libdir}/libQtZeroConf.so*
 
 %changelog
-* Sun May 10 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.3.0-1
+* Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.3.0-1
 - Release version 0.3.0
 * Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.2-1
 - Release version 0.2.2
