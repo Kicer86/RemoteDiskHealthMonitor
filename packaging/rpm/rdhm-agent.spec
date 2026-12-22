@@ -53,5 +53,9 @@ install -Dm644 packaging/conf/agent.conf \
 %changelog
 * Sun May 10 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.3.0-1
 - Release version 0.3.0
+* Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.2-1
+- Release version 0.2.2
+* Wed Jul 01 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.1-1
+- Release version 0.2.1
 * Sat Mar 14 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.0-1
 - Initial packaging
