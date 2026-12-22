@@ -79,6 +79,9 @@ elseif(UNIX AND NOT APPLE)
         PRIVATE
             linux/BtrfsDetector.cpp
             linux/BtrfsDetector.h
+            linux/BtrfsScrubStatusReader.cpp
+            linux/BtrfsScrubStatusReader.h
+            linux/IBtrfsScrubStatusReader.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h
@@ -103,6 +106,9 @@ elseif(APPLE)
         PRIVATE
             linux/BtrfsDetector.cpp
             linux/BtrfsDetector.h
+            linux/BtrfsScrubStatusReader.cpp
+            linux/BtrfsScrubStatusReader.h
+            linux/IBtrfsScrubStatusReader.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h
