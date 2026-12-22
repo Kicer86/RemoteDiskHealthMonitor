@@ -212,8 +212,7 @@ function(_sync_rpm_changelog component maintainer)
     set(new_changelog
 "%changelog
 * ${rpm_date} ${maintainer} - ${expected_version}
-${rpm_changes}
-")
+${rpm_changes}")
     string(REGEX REPLACE "%changelog\n" "${new_changelog}" updated_spec "${spec}")
     _write_if_changed("${spec_path}" "${updated_spec}")
 endfunction()
