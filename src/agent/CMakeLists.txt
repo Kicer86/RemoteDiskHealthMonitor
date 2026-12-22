@@ -77,6 +77,8 @@ if(WIN32)
 elseif(UNIX AND NOT APPLE)
     target_sources(agent
         PRIVATE
+            linux/BtrfsDetector.cpp
+            linux/BtrfsDetector.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h
@@ -99,6 +101,8 @@ elseif(UNIX AND NOT APPLE)
 elseif(APPLE)
     target_sources(agent
         PRIVATE
+            linux/BtrfsDetector.cpp
+            linux/BtrfsDetector.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h
