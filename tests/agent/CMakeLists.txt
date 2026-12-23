@@ -1,8 +1,5 @@
 
 add_executable(agentTests
-    BtrfsDetectorTests.cpp
-    BtrfsScrubProbeTests.cpp
-    BtrfsScrubStatusReaderTests.cpp
     DiscStatusCalculatorTests.cpp
     DiskTests.cpp
     DmesgParserTests.cpp
@@ -16,18 +13,28 @@ add_executable(agentTests
     ${PROJECT_SOURCE_DIR}/src/agent/DiscStatusCalculator.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/OutputParsersUtils.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/SmartHealthAnalyzer.cpp
-    ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsDetector.cpp
-    ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubProbe.cpp
-    ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubStatusReader.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/DmesgParser.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/LinuxDiskCollector.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/LsblkOutputParser.cpp
     ${PROJECT_SOURCE_DIR}/src/agent/linux/SmartCtlOutputParser.cpp
-    IBtrfsScrubStatusReaderMock.h
     IPartitionsManagerMock.h
     IProbeMock.h
     ISmartReaderMock.h
     DiskMock.h)
+
+# Btrfs support uses POSIX API and is not a part of the Windows agent
+if(NOT WIN32)
+    target_sources(agentTests
+        PRIVATE
+            BtrfsDetectorTests.cpp
+            BtrfsScrubProbeTests.cpp
+            BtrfsScrubStatusReaderTests.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsDetector.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubProbe.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubStatusReader.cpp
+            IBtrfsScrubStatusReaderMock.h
+    )
+endif()
 
 target_include_directories(agentTests
     PRIVATE
