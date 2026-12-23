@@ -79,6 +79,12 @@ RefreshPolicy LinGeneralAnalyzer::GetRefreshPolicy() const
 }
 
 
+bool LinGeneralAnalyzer::AppliesTo(const Disk&) const
+{
+    return true;
+}
+
+
 GeneralHealth::Health LinGeneralAnalyzer::GetStatus(const Disk& disk) const
 {
     return m_errors.contains(disk)

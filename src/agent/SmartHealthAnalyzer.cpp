@@ -91,6 +91,12 @@ const IVendorProfile& SmartHealthAnalyzer::profileFor(std::string_view vendor)
 }
 
 
+bool SmartHealthAnalyzer::AppliesTo(const Disk&) const
+{
+    return true;
+}
+
+
 GeneralHealth::Health SmartHealthAnalyzer::GetStatus(const Disk& disk) const
 {
     auto it = m_cachedSmartData.find(disk.GetDeviceId());

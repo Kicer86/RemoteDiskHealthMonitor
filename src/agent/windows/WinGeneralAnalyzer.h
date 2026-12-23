@@ -11,6 +11,7 @@ public:
     RefreshPolicy GetRefreshPolicy() const override;
     void Refresh(const std::vector<Disk>& disks) override;
 
+    bool AppliesTo(const Disk& _disk) const override;
     GeneralHealth::Health GetStatus(const Disk& _disk) const override;
     nlohmann::json GetRawData(const Disk& _disk) const override;
 
