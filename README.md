@@ -24,7 +24,8 @@ macOS are covered by CI).
 
 You will need CMake ≥ 3.16, a C++23 compiler and – for the monitor – Qt 6
 (Quick, Gui, Network). On Linux the monitor additionally needs avahi client
-libraries for mDNS discovery.
+libraries for mDNS discovery. On Windows it also needs the Qt Svg module,
+used to generate the icon of the executable.
 
 Third party libraries are vendored as submodules, so clone recursively:
 

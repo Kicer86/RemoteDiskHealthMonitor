@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Remote Disc Health Monitor
+GenericName=Disk Health Monitor
+Comment=Monitor health of disks in your machines
+Comment[pl]=Monitoruj stan dysków w swoich komputerach
+Exec=rdhm-monitor
+Icon=rdhm-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=disk;hdd;ssd;smart;health;
+StartupWMClass=rdhm-monitor

@@ -20,6 +20,8 @@ Depends: ${shlibs:Depends},
          qml6-module-qtquick,
          qml6-module-qtquick-controls,
          qml6-module-qtquick-layouts,
+         qt6-svg-plugins | libqt6svg6,
+         hicolor-icon-theme,
          libavahi-client3
 Description: Remote Disc Health Monitor - Monitor GUI
  Qt6/QML graphical application that discovers RDHM agents on the local

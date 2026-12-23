@@ -18,6 +18,8 @@ BuildRequires:  avahi-devel
 Requires:       qt6-qtbase-gui
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtquickcontrols2
+Requires:       qt6-qtsvg
+Requires:       hicolor-icon-theme
 Requires:       avahi-libs
 
 %description
@@ -37,6 +39,8 @@ network via mDNS/ZeroConf and displays disk health status in real time.
 %files
 %license LICENSE
 %{_bindir}/rdhm-monitor
+%{_datadir}/applications/rdhm-monitor.desktop
+%{_datadir}/icons/hicolor/scalable/apps/rdhm-monitor.svg
 %{_libdir}/libQtZeroConf.so*
 
 %changelog
