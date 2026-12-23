@@ -45,6 +45,7 @@ qt_add_qml_module(monitor
         images/hard-disk2.svg
         images/ok.svg
         images/question-mark.svg
+        images/rdhm-monitor.svg
         images/trash.svg
         images/warning.svg
     NO_RESOURCE_TARGET_PATH
@@ -74,3 +75,12 @@ set_target_properties(monitor PROPERTIES OUTPUT_NAME rdhm-monitor)
 
 include(GNUInstallDirs)
 install(TARGETS monitor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+if(UNIX AND NOT APPLE)
+    install(FILES ${PROJECT_SOURCE_DIR}/packaging/desktop/rdhm-monitor.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+    )
+    install(FILES images/rdhm-monitor.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
+    )
+endif()

@@ -1,5 +1,6 @@
 
 #include <QApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -41,6 +42,9 @@ namespace
 int main(int argc, char** argv)
 {
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(":/images/rdhm-monitor.svg")));
+    // must match the name of the installed .desktop file, Wayland compositors use it to find the icon
+    app.setDesktopFileName(QStringLiteral("rdhm-monitor"));
     QQuickStyle::setStyle("Fusion");
     app.setQuitOnLastWindowClosed(false);
 

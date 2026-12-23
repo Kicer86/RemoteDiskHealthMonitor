@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Application icon: a hard disk with a heartbeat line.
+     Uses only SVG Tiny 1.2 features, as Qt SVG does not support filters, masks etc. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Remote Disc Health Monitor</title>
+  <defs>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="64" y1="4" x2="64" y2="124">
+      <stop offset="0" stop-color="#6fa3c7"/>
+      <stop offset="1" stop-color="#3b6483"/>
+    </linearGradient>
+    <linearGradient id="platter" gradientUnits="userSpaceOnUse" x1="36" y1="20" x2="92" y2="84">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c3d9e8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- case -->
+  <rect x="14" y="6" width="100" height="116" rx="12" fill="url(#body)" stroke="#27455c" stroke-width="4"/>
+
+  <!-- platter -->
+  <circle cx="64" cy="50" r="36" fill="url(#platter)" stroke="#27455c" stroke-width="4"/>
+  <circle cx="64" cy="50" r="10" fill="#6fa3c7" stroke="#27455c" stroke-width="4"/>
+
+  <!-- heartbeat: dark panel with a green line -->
+  <rect x="4" y="74" width="120" height="40" rx="10" fill="#1c2f3d"/>
+  <path d="M14 96 H40 L49 83 L62 106 L74 81 L83 96 H114" fill="none" stroke="#4cd964"
+        stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
