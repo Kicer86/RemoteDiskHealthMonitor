@@ -15,7 +15,13 @@ Item {
             return qsTr("SMART Analysis")
         if (probe.type === "text")
             return qsTr("System Log")
+        if (probe.type === "btrfs-scrub")
+            return qsTr("Btrfs Scrub (%1)").arg(probe.label || probe.uuid)
         return qsTr("Probe")
+    }
+
+    function isTextProbe(probe) {
+        return probe.type === "text" || probe.type === "btrfs-scrub"
     }
 
     function getProbes() {
@@ -149,7 +155,7 @@ Item {
 
                             // Text probe content
                             Label {
-                                visible: probePane.modelData.type === "text" && probePane.modelData.value !== undefined
+                                visible: root.isTextProbe(probePane.modelData) && probePane.modelData.value !== undefined
                                 Layout.fillWidth: true
                                 text: probePane.modelData.value || ""
                                 font.pixelSize: 11
@@ -278,7 +284,7 @@ Item {
                                 visible: {
                                     if (probePane.modelData.type === "smart")
                                         return !probePane.modelData.attributes || probePane.modelData.attributes.length === 0
-                                    if (probePane.modelData.type === "text")
+                                    if (root.isTextProbe(probePane.modelData))
                                         return !probePane.modelData.value
                                     return true
                                 }

@@ -77,6 +77,13 @@ if(WIN32)
 elseif(UNIX AND NOT APPLE)
     target_sources(agent
         PRIVATE
+            linux/BtrfsDetector.cpp
+            linux/BtrfsDetector.h
+            linux/BtrfsScrubProbe.cpp
+            linux/BtrfsScrubProbe.h
+            linux/BtrfsScrubStatusReader.cpp
+            linux/BtrfsScrubStatusReader.h
+            linux/IBtrfsScrubStatusReader.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h
@@ -99,6 +106,13 @@ elseif(UNIX AND NOT APPLE)
 elseif(APPLE)
     target_sources(agent
         PRIVATE
+            linux/BtrfsDetector.cpp
+            linux/BtrfsDetector.h
+            linux/BtrfsScrubProbe.cpp
+            linux/BtrfsScrubProbe.h
+            linux/BtrfsScrubStatusReader.cpp
+            linux/BtrfsScrubStatusReader.h
+            linux/IBtrfsScrubStatusReader.h
             linux/DmesgParser.cpp
             linux/DmesgParser.h
             linux/IPartitionsManager.h

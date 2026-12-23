@@ -16,6 +16,12 @@ void WinGeneralAnalyzer::Refresh(const std::vector<Disk>& disks)
 }
 
 
+bool WinGeneralAnalyzer::AppliesTo(const Disk&) const
+{
+    return true;
+}
+
+
 GeneralHealth::Health WinGeneralAnalyzer::GetStatus(const Disk& _disk) const
 {
     auto it = m_cachedStatus.find(_disk.GetDeviceId());

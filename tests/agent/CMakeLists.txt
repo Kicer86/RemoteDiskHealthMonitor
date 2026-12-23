@@ -22,6 +22,20 @@ add_executable(agentTests
     ISmartReaderMock.h
     DiskMock.h)
 
+# Btrfs support uses POSIX API and is not a part of the Windows agent
+if(NOT WIN32)
+    target_sources(agentTests
+        PRIVATE
+            BtrfsDetectorTests.cpp
+            BtrfsScrubProbeTests.cpp
+            BtrfsScrubStatusReaderTests.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsDetector.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubProbe.cpp
+            ${PROJECT_SOURCE_DIR}/src/agent/linux/BtrfsScrubStatusReader.cpp
+            IBtrfsScrubStatusReaderMock.h
+    )
+endif()
+
 target_include_directories(agentTests
     PRIVATE
     ${PROJECT_SOURCE_DIR}/src/agent
