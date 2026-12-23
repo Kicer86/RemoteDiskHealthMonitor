@@ -60,5 +60,6 @@ git worktree add --quiet --detach "$checkout" "$base_commit"
     [[ "$answer" =~ ^[yY]$ ]] || fail "Cancelled, nothing was pushed"
 
     git push --quiet origin "HEAD:refs/heads/$branch"
-    gh pr create --base "$base" --head "$branch" --title "Release $version" --body-file "$notes"
+    # gh cannot choose the repository on its own when there are more remotes
+    gh pr create --repo "$(git remote get-url origin)" --base "$base" --head "$branch" --title "Release $version" --body-file "$notes"
 )
