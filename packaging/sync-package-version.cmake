@@ -27,11 +27,35 @@ else()
     set(SYNC_VERIFY_ONLY FALSE)
 endif()
 
-set(SYNC_MISMATCHES "")
+set(RELEASE_NOTES_TEXT "")
+if(DEFINED CHANGELOG_FILE AND NOT CHANGELOG_FILE STREQUAL "")
+    if(IS_ABSOLUTE "${CHANGELOG_FILE}")
+        set(changelog_path "${CHANGELOG_FILE}")
+    else()
+        set(changelog_path "${PROJECT_ROOT}/${CHANGELOG_FILE}")
+    endif()
+
+    if(NOT EXISTS "${changelog_path}")
+        message(FATAL_ERROR "CHANGELOG_FILE does not exist: ${changelog_path}")
+    endif()
+
+    file(READ "${changelog_path}" RELEASE_NOTES_TEXT)
+endif()
+
+if(DEFINED CHANGELOG_TEXT AND NOT CHANGELOG_TEXT STREQUAL "")
+    if(RELEASE_NOTES_TEXT STREQUAL "")
+        set(RELEASE_NOTES_TEXT "${CHANGELOG_TEXT}")
+    else()
+        string(APPEND RELEASE_NOTES_TEXT "\n${CHANGELOG_TEXT}")
+    endif()
+endif()
+
+set_property(GLOBAL PROPERTY RDHM_SYNC_MISMATCHES "")
 
 function(_record_mismatch path)
-    list(APPEND SYNC_MISMATCHES "${path}")
-    set(SYNC_MISMATCHES "${SYNC_MISMATCHES}" PARENT_SCOPE)
+    get_property(sync_mismatches GLOBAL PROPERTY RDHM_SYNC_MISMATCHES)
+    list(APPEND sync_mismatches "${path}")
+    set_property(GLOBAL PROPERTY RDHM_SYNC_MISMATCHES "${sync_mismatches}")
 endfunction()
 
 function(_write_if_changed path content)
@@ -71,6 +95,27 @@ function(_replace_in_file path pattern replacement)
     endif()
 endfunction()
 
+# Formats release notes as one "<bullet><text>" line per note. Works on plain strings
+# instead of CMake lists, so notes may safely contain semicolons and brackets.
+function(_format_changes bullet out_var)
+    set(notes "${RELEASE_NOTES_TEXT}")
+    string(REPLACE "\r" "\n" notes "${notes}")
+    string(REGEX REPLACE "[ \t]*\n[ \t\n]*" "\n" notes "${notes}")
+    string(STRIP "${notes}" notes)
+
+    if(notes STREQUAL "")
+        set(notes "Release version ${PROJECT_PACKAGE_VERSION}.")
+    endif()
+
+    set(notes "\n${notes}")
+    string(REGEX REPLACE "\n[-*][ \t]+" "\n" notes "${notes}")
+    string(REGEX REPLACE "\n[0-9]+\\.[ \t]+" "\n" notes "${notes}")
+    string(REPLACE "\n" "\n${bullet}" notes "${notes}")
+    string(SUBSTRING "${notes}" 1 -1 notes)
+
+    set(${out_var} "${notes}" PARENT_SCOPE)
+endfunction()
+
 function(_sync_debian_changelog component)
     set(changelog_path "${PROJECT_ROOT}/packaging/deb/${component}/debian/changelog")
     set(control_path "${PROJECT_ROOT}/packaging/deb/${component}/debian/control")
@@ -105,10 +150,11 @@ function(_sync_debian_changelog component)
     endif()
 
     string(TIMESTAMP debian_date "%a, %d %b %Y %H:%M:%S +0000" UTC)
+    _format_changes("  * " debian_changes)
     set(new_entry
 "${component} (${expected_version}) unstable; urgency=medium
 
-  * Release version ${PROJECT_PACKAGE_VERSION}.
+${debian_changes}
 
  -- ${maintainer}  ${debian_date}
 
@@ -133,12 +179,13 @@ function(_sync_rpm_changelog component maintainer)
     endif()
 
     string(TIMESTAMP rpm_date "%a %b %d %Y" UTC)
+    _format_changes("- " rpm_changes)
     set(new_changelog
 "%changelog
 * ${rpm_date} ${maintainer} - ${expected_version}
-- Release version ${PROJECT_PACKAGE_VERSION}
+${rpm_changes}
 ")
-    string(REGEX REPLACE "%changelog\n" "${new_changelog}" updated_spec "${spec}")
+    string(REPLACE "%changelog\n" "${new_changelog}" updated_spec "${spec}")
     _write_if_changed("${spec_path}" "${updated_spec}")
 endfunction()
 
@@ -181,7 +228,10 @@ _sync_debian_changelog("rdhm-monitor")
 _sync_rpm_changelog("rdhm-agent" "Michał Walenciak <michalwalenciak@gmail.com>")
 _sync_rpm_changelog("rdhm-monitor" "Michał Walenciak <michalwalenciak@gmail.com>")
 
+get_property(SYNC_MISMATCHES GLOBAL PROPERTY RDHM_SYNC_MISMATCHES)
+
 if(SYNC_MISMATCHES)
+    list(REMOVE_DUPLICATES SYNC_MISMATCHES)
     list(JOIN SYNC_MISMATCHES "\n  " mismatch_text)
     message(FATAL_ERROR "Package metadata is out of sync with project version ${PROJECT_PACKAGE_VERSION}:\n  ${mismatch_text}\nRun: cmake -P packaging/sync-package-version.cmake")
 endif()

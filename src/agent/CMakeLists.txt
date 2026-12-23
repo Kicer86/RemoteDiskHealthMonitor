@@ -41,6 +41,11 @@ target_link_libraries(agent
         common
 )
 
+target_compile_definitions(agent
+    PRIVATE
+        RDHM_APP_VERSION="${PROJECT_VERSION}"
+)
+
 if(WIN32)
     find_library(WBEMUUID_LIBRARY wbemuuid
         PATHS "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64"
