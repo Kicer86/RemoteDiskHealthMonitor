@@ -1,12 +1,244 @@
 
-name: Package Build
+name: Packages
+
+# Builds packages for pull requests and pushes. When a release is merged, it also tags it
+# and creates a draft release. The process is described in packaging/README.md.
 
 on:
   pull_request:
   push:
     branches:
       - master
+      - 'v[0-9]+.[0-9]+'    # maintenance branches
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  packages:
-    uses: ./.github/workflows/build-packages.yml
+  prepare:
+    name: Choose version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build-number: ${{ steps.version.outputs.build-number }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0    # tags and the count of commits are needed
+
+    # It is a release when the current version has release notes, but no tag yet.
+    - name: Choose version
+      id: version
+      run: |
+        VERSION="$(packaging/internal/version.sh)"
+        BUILD_NUMBER="$(git rev-list --count HEAD)"
+
+        if [ -e "packaging/release-notes/${VERSION}.md" ]; then
+          if git rev-parse --quiet --verify "refs/tags/v${VERSION}" > /dev/null; then
+            echo "::warning::Version ${VERSION} is already released, set the next one in CMakeLists.txt"
+          else
+            BUILD_NUMBER=release
+          fi
+        fi
+
+        echo "Version: ${VERSION}, build: ${BUILD_NUMBER}"
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "build-number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+
+  deb:
+    name: Debian packages (${{ matrix.component }}, ${{ matrix.arch }})
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - component: rdhm-agent
+          arch: amd64
+          runner: ubuntu-latest
+          image: ubuntu:25.04
+        - component: rdhm-monitor
+          arch: amd64
+          runner: ubuntu-latest
+          image: ubuntu:25.04
+        # arm64 packages are built on the oldest usable Debian release, so that they
+        # install on any newer Debian based system (Raspberry Pi OS, Armbian, Ubuntu...).
+        - component: rdhm-agent
+          arch: arm64
+          runner: ubuntu-24.04-arm
+          image: debian:bookworm
+        # The monitor needs Qt >= 6.5, bookworm has 6.4.
+        - component: rdhm-monitor
+          arch: arm64
+          runner: ubuntu-24.04-arm
+          image: debian:trixie
+    env:
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build-number }}
+      DEBIAN_FRONTEND: noninteractive
+      # Debian emits debug symbols as *.deb files, keep them out of the artifacts.
+      DEB_BUILD_OPTIONS: noautodbgsym
+    steps:
+    - name: Install base tools
+      run: apt-get update && apt-get install -y git ca-certificates
+
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install common build dependencies
+      run: |
+        apt-get install -y \
+          build-essential cmake pkg-config debhelper devscripts \
+          fakeroot dpkg-dev
+
+    - name: Install monitor build dependencies
+      if: matrix.component == 'rdhm-monitor'
+      run: |
+        apt-get install -y \
+          qt6-base-dev qt6-declarative-dev libqt6quickcontrols2-6 \
+          qt6-base-dev-tools qt6-declarative-dev-tools \
+          libavahi-client-dev qml6-module-qtquick \
+          qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+          libgl1-mesa-dev
+
+    - name: Build package
+      run: packaging/internal/build-package.sh deb ${{ matrix.component }} /tmp/rdhm-packages
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: deb-${{ matrix.component }}-${{ matrix.arch }}
+        path: /tmp/rdhm-packages/*.deb
+        if-no-files-found: error
+
+  rpm:
+    name: RPM packages (Fedora)
+    needs: prepare
+    runs-on: ubuntu-latest
+    container: fedora:41
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [rdhm-agent, rdhm-monitor]
+    env:
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build-number }}
+    steps:
+    - name: Install base tools
+      run: dnf install -y git
+
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install common build dependencies
+      run: |
+        dnf install -y \
+          cmake gcc-c++ make rpm-build systemd-rpm-macros
+
+    - name: Install monitor build dependencies
+      if: matrix.component == 'rdhm-monitor'
+      run: |
+        dnf install -y \
+          qt6-qtbase-devel qt6-qtdeclarative-devel \
+          qt6-qtquickcontrols2-devel avahi-devel \
+          mesa-libGL-devel
+
+    - name: Build package
+      run: packaging/internal/build-package.sh rpm ${{ matrix.component }} /tmp/rdhm-packages
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: rpm-${{ matrix.component }}
+        path: /tmp/rdhm-packages/*.rpm
+        if-no-files-found: error
+
+  pacman:
+    name: Pacman packages (Arch)
+    needs: prepare
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [rdhm-agent, rdhm-monitor]
+    env:
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build-number }}
+    steps:
+    - name: Install base tools
+      run: |
+        pacman -Syu --noconfirm
+        pacman -S --noconfirm git base-devel cmake sudo
+
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install monitor build dependencies
+      if: matrix.component == 'rdhm-monitor'
+      run: |
+        pacman -S --noconfirm \
+          qt6-base qt6-declarative avahi
+
+    - name: Build package
+      run: |
+        # makepkg refuses to run as root, and needs sudo to install dependencies
+        useradd -m builder
+        echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
+        runuser -u builder -- env HOME=/home/builder \
+          packaging/internal/build-package.sh arch ${{ matrix.component }} /tmp/rdhm-packages
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: pacman-${{ matrix.component }}
+        path: /tmp/rdhm-packages/*.pkg.tar.zst
+        if-no-files-found: error
+
+  release:
+    name: Tag and draft release
+    needs: [prepare, deb, rpm, pacman]
+    if: github.event_name == 'push' && needs.prepare.outputs.build-number == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Download packages
+      uses: actions/download-artifact@v4
+      with:
+        path: dist
+        merge-multiple: true
+
+    - name: Tag released commit
+      run: |
+        git tag "v${VERSION}"
+        git push origin "v${VERSION}"
+
+    - name: Create draft release
+      run: |
+        gh release create "v${VERSION}" dist/* --draft --verify-tag \
+          --title "Remote Disc Health Monitor v${VERSION}" \
+          --notes-file "packaging/release-notes/${VERSION}.md"
+
+    - name: Open pull request with the next version
+      if: github.ref_name == 'master'
+      run: |
+        NEXT="$(packaging/internal/version.sh --next)"
+        packaging/internal/version.sh "$NEXT"
+
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit -m "Start development of ${NEXT}" CMakeLists.txt
+        git push --force origin "HEAD:refs/heads/start-${NEXT}"
+
+        gh pr create --base master --head "start-${NEXT}" \
+          --title "Start development of ${NEXT}" \
+          --body "Version ${VERSION} is released, packages built from master should be newer from now on."
