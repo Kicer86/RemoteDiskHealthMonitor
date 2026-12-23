@@ -51,8 +51,6 @@ install -Dm644 packaging/conf/agent.conf \
 %config(noreplace) %{_sysconfdir}/rdhm/agent.conf
 
 %changelog
-* Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.3.0-1
-- Report the actual package version in /api/v1/info.
 * Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.2-1
 - Release version 0.2.2
 * Wed Jul 01 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.1-1
