@@ -69,6 +69,10 @@ The `packaging/` directory contains files for building Debian, RPM and Arch
 packages (separate packages for the agent and the monitor), plus the systemd
 service for the agent.
 
+CI builds Debian packages for amd64 and arm64. The arm64 ones are not tied to
+any particular board: the agent needs a 64-bit system based on Debian 12 or
+newer (Raspberry Pi OS included), the monitor needs Debian 13 or newer.
+
 ## License
 
 GPLv3, see [LICENSE](LICENSE).

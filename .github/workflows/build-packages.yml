@@ -43,16 +43,37 @@ jobs:
       run: cmake -DVERIFY_ONLY=ON -P packaging/sync-package-version.cmake
 
   deb:
-    name: Debian packages (Ubuntu)
+    name: Debian packages (${{ matrix.component }}, ${{ matrix.arch }})
     needs: prepare
-    runs-on: ubuntu-latest
-    container: ubuntu:25.04
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
-        component: [rdhm-agent, rdhm-monitor]
+        include:
+        - component: rdhm-agent
+          arch: amd64
+          runner: ubuntu-latest
+          image: ubuntu:25.04
+        - component: rdhm-monitor
+          arch: amd64
+          runner: ubuntu-latest
+          image: ubuntu:25.04
+        # arm64 packages are built on the oldest usable Debian release, so that they
+        # install on any newer Debian based system (Raspberry Pi OS, Armbian, Ubuntu...).
+        - component: rdhm-agent
+          arch: arm64
+          runner: ubuntu-24.04-arm
+          image: debian:bookworm
+        # The monitor needs Qt >= 6.5, bookworm has 6.4.
+        - component: rdhm-monitor
+          arch: arm64
+          runner: ubuntu-24.04-arm
+          image: debian:trixie
     env:
       DEBIAN_FRONTEND: noninteractive
+      # Debian emits debug symbols as *.deb files, keep them out of the artifacts.
+      DEB_BUILD_OPTIONS: noautodbgsym
     steps:
     - name: Install base tools
       run: apt-get update && apt-get install -y git ca-certificates
@@ -93,7 +114,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: deb-${{ matrix.component }}
+        name: deb-${{ matrix.component }}-${{ matrix.arch }}
         path: /tmp/rdhm-packages/*.deb
         if-no-files-found: ${{ inputs.if-no-files-found }}
 
