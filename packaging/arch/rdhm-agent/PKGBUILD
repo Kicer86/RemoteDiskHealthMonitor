@@ -9,14 +9,22 @@ license=('GPL-3.0-or-later')
 url='https://github.com/Kicer86/RemoteDiskHealthMonitor'
 depends=('smartmontools' 'util-linux')
 makedepends=('cmake' 'gcc')
+backup=('etc/rdhm/agent.conf')
 install=rdhm-agent.install
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=('SKIP')
+
+prepare() {
+    # /usr/sbin is a symlink to /usr/bin on Arch, packages must not own it
+    sed -i 's#/usr/sbin/#/usr/bin/#' \
+        "$pkgname-$pkgver/packaging/systemd/rdhm-agent.service"
+}
 
 build() {
     cmake -B build -S "$pkgname-$pkgver" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_SBINDIR=bin \
         -DBUILD_MONITOR=OFF \
         -DBUILD_AGENT=ON
     cmake --build build --target agent
