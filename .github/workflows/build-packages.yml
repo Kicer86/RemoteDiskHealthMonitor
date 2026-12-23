@@ -5,6 +5,7 @@ on:
   workflow_call:
     inputs:
       expected-tag:
+        description: Tag of the release being built, development packages are built when empty
         required: false
         type: string
         default: ''
@@ -23,10 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      dev-number: ${{ steps.dev-number.outputs.dev-number }}
     steps:
     - uses: actions/checkout@v4
       with:
-        submodules: recursive
+        fetch-depth: 0    # commits are counted for development version
 
     - name: Read project version
       id: version
@@ -41,7 +43,15 @@ jobs:
         echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
     - name: Verify package metadata version
-      run: cmake -DVERIFY_ONLY=ON -P packaging/sync-package-version.cmake
+      run: |
+        cmake -DVERIFY_ONLY=ON \
+              -DREQUIRE_CHANGELOG=${{ inputs.expected-tag != '' && 'ON' || 'OFF' }} \
+              -P packaging/sync-package-version.cmake
+
+    - name: Choose development build number
+      id: dev-number
+      if: inputs.expected-tag == ''
+      run: echo "dev-number=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
   deb:
     name: Debian packages (${{ matrix.component }}, ${{ matrix.arch }})
@@ -99,6 +109,10 @@ jobs:
           qml6-module-qtquick-controls qml6-module-qtquick-layouts \
           libgl1-mesa-dev
 
+    - name: Set development version
+      if: needs.prepare.outputs.dev-number != ''
+      run: cmake -DDEV_NUMBER=${{ needs.prepare.outputs.dev-number }} -P packaging/set-dev-version.cmake
+
     - name: Build package
       run: |
         VERSION="$(cmake -DPRINT_VERSION=ON -P packaging/sync-package-version.cmake)"
@@ -149,13 +163,17 @@ jobs:
           qt6-qtquickcontrols2-devel avahi-devel \
           mesa-libGL-devel
 
+    - name: Set development version
+      if: needs.prepare.outputs.dev-number != ''
+      run: cmake -DDEV_NUMBER=${{ needs.prepare.outputs.dev-number }} -P packaging/set-dev-version.cmake
+
     - name: Build package
       run: |
         RPMBUILD_DIR=$(mktemp -d)
         mkdir -p "$RPMBUILD_DIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 
         SPEC="packaging/rpm/${{ matrix.component }}.spec"
-        VERSION="$(cmake -DPRINT_VERSION=ON -P packaging/sync-package-version.cmake)"
+        VERSION="$(sed -n 's/^Version:[[:space:]]*//p' "$SPEC")"
         PKG_NAME="${{ matrix.component }}-${VERSION}"
 
         tar czf "$RPMBUILD_DIR/SOURCES/${PKG_NAME}.tar.gz" \
@@ -204,6 +222,10 @@ jobs:
         pacman -S --noconfirm \
           qt6-base qt6-declarative avahi
 
+    - name: Set development version
+      if: needs.prepare.outputs.dev-number != ''
+      run: cmake -DDEV_NUMBER=${{ needs.prepare.outputs.dev-number }} -P packaging/set-dev-version.cmake
+
     - name: Build package
       run: |
         useradd -m builder
@@ -211,7 +233,7 @@ jobs:
 
         BUILD_DIR=$(mktemp -d)
         PKGBUILD_DIR="packaging/arch/${{ matrix.component }}"
-        VERSION="$(cmake -DPRINT_VERSION=ON -P packaging/sync-package-version.cmake)"
+        VERSION="$(sed -n 's/^pkgver=//p' "$PKGBUILD_DIR/PKGBUILD")"
         PKG_NAME="${{ matrix.component }}-${VERSION}"
 
         tar czf "$BUILD_DIR/${PKG_NAME}.tar.gz" \

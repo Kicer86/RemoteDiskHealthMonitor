@@ -27,6 +27,8 @@ else()
     set(SYNC_VERIFY_ONLY FALSE)
 endif()
 
+# Changelogs get an entry for the current version when a release is being prepared. Until
+# then the entry may be missing; set REQUIRE_CHANGELOG to verify a release.
 set(RELEASE_NOTES_TEXT "")
 if(DEFINED CHANGELOG_FILE AND NOT CHANGELOG_FILE STREQUAL "")
     if(IS_ABSOLUTE "${CHANGELOG_FILE}")
@@ -116,6 +118,21 @@ function(_format_changes bullet out_var)
     set(${out_var} "${notes}" PARENT_SCOPE)
 endfunction()
 
+# Decides what to do with a changelog without an entry for the current version.
+function(_handle_missing_entry path out_add_entry)
+    set(${out_add_entry} FALSE PARENT_SCOPE)
+
+    if(SYNC_VERIFY_ONLY)
+        if(REQUIRE_CHANGELOG)
+            _record_mismatch("${path}")
+        endif()
+    elseif(NOT RELEASE_NOTES_TEXT STREQUAL "" OR ALLOW_GENERIC_CHANGELOG)
+        set(${out_add_entry} TRUE PARENT_SCOPE)
+    else()
+        message(STATUS "No release notes given, ${path} has no entry for ${PROJECT_PACKAGE_VERSION}")
+    endif()
+endfunction()
+
 function(_sync_debian_changelog component)
     set(changelog_path "${PROJECT_ROOT}/packaging/deb/${component}/debian/changelog")
     set(control_path "${PROJECT_ROOT}/packaging/deb/${component}/debian/control")
@@ -136,8 +153,8 @@ function(_sync_debian_changelog component)
         return()
     endif()
 
-    if(SYNC_VERIFY_ONLY)
-        _record_mismatch("${changelog_path}")
+    _handle_missing_entry("${changelog_path}" add_entry)
+    if(NOT add_entry)
         return()
     endif()
 
@@ -173,8 +190,8 @@ function(_sync_rpm_changelog component maintainer)
         return()
     endif()
 
-    if(SYNC_VERIFY_ONLY)
-        _record_mismatch("${spec_path}")
+    _handle_missing_entry("${spec_path}" add_entry)
+    if(NOT add_entry)
         return()
     endif()
 

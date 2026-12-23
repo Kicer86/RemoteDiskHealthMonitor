@@ -39,6 +39,10 @@ if(NOT has_changelog_notes AND NOT ALLOW_GENERIC_CHANGELOG)
     message(FATAL_ERROR "Provide CHANGELOG_FILE or CHANGELOG_TEXT so Debian/RPM changelogs contain curated release notes. Set ALLOW_GENERIC_CHANGELOG=ON only for mechanical test bumps.")
 endif()
 
+if(ALLOW_GENERIC_CHANGELOG)
+    list(APPEND changelog_args "-DALLOW_GENERIC_CHANGELOG=ON")
+endif()
+
 file(READ "${ROOT_CMAKELISTS_PATH}" root_cmakelists)
 string(REGEX MATCH
     "(project\\([^)]*VERSION[ \t\r\n]+)([0-9]+\\.[0-9]+\\.[0-9]+)"
@@ -73,7 +77,7 @@ if(NOT sync_result EQUAL 0)
 endif()
 
 execute_process(
-    COMMAND "${CMAKE_COMMAND}" -DVERIFY_ONLY=ON -P "${PROJECT_ROOT}/packaging/sync-package-version.cmake"
+    COMMAND "${CMAKE_COMMAND}" -DVERIFY_ONLY=ON -DREQUIRE_CHANGELOG=ON -P "${PROJECT_ROOT}/packaging/sync-package-version.cmake"
     WORKING_DIRECTORY "${PROJECT_ROOT}"
     RESULT_VARIABLE verify_result
 )
