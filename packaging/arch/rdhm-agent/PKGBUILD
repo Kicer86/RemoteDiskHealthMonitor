@@ -9,6 +9,7 @@ license=('GPL-3.0-or-later')
 url='https://github.com/Kicer86/RemoteDiskHealthMonitor'
 depends=('smartmontools' 'util-linux')
 makedepends=('cmake' 'gcc')
+backup=('etc/rdhm/agent.conf')
 install=rdhm-agent.install
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=('SKIP')
