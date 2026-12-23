@@ -1,5 +1,5 @@
 Name:           rdhm-agent
-Version:        0.3.0
+Version:        @VERSION@
 Release:        1%{?dist}
 Summary:        Remote Disc Health Monitor - Agent
 License:        GPL-3.0-or-later
@@ -51,11 +51,3 @@ install -Dm644 packaging/conf/agent.conf \
 %config(noreplace) %{_sysconfdir}/rdhm/agent.conf
 
 %changelog
-* Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.3.0-1
-- Report the actual package version in /api/v1/info.
-* Tue Dec 22 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.2-1
-- Release version 0.2.2
-* Wed Jul 01 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.1-1
-- Release version 0.2.1
-* Sat Mar 14 2026 Michał Walenciak <michalwalenciak@gmail.com> - 0.2.0-1
-- Initial packaging

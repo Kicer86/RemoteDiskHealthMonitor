@@ -74,6 +74,9 @@ CI builds Debian packages for amd64 and arm64. The arm64 ones are not tied to
 any particular board: the agent needs a 64-bit system based on Debian 12 or
 newer (Raspberry Pi OS included), the monitor needs Debian 13 or newer.
 
+Building packages and making releases is described in
+[packaging/README.md](packaging/README.md).
+
 ## License
 
 GPLv3, see [LICENSE](LICENSE).
