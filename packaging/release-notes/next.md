@@ -1,7 +1,0 @@
-- Add btrfs scrub monitoring on Linux.
-- Show btrfs scrub status in the monitor.
-- Add application icon and desktop entry for the monitor.
-- Provide Debian packages for arm64.
-- Install the agent to /usr/bin instead of /usr/sbin.
-- Fix delayed first refresh of probes after system boot.
-- Report the actual package version in /api/v1/info.
