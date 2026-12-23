@@ -146,12 +146,12 @@ namespace
 
             for (const auto& entry : entries)
             {
-                if (!entry.probe->AppliesTo(disk))
-                    continue;
-
-                probeStatuses.push_back({entry.probe->GetStatus(disk),
-                                         entry.probe->GetRawData(disk)});
-                healthStatuses.push_back(probeStatuses.back().health);
+                if (entry.probe->AppliesTo(disk))
+                {
+                    probeStatuses.push_back({entry.probe->GetStatus(disk),
+                                             entry.probe->GetRawData(disk)});
+                    healthStatuses.push_back(probeStatuses.back().health);
+                }
             }
 
             DiskInfo info;
