@@ -1,0 +1,1 @@
+- Refresh btrfs scrub status more often when scrub is running or needs attention.

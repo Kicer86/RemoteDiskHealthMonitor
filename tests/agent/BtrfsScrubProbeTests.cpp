@@ -35,8 +35,28 @@ protected:
 };
 
 
-TEST_F(BtrfsScrubProbeTest, isCheckedOnceADayInBackground)
+TEST_F(BtrfsScrubProbeTest, recentScrubIsCheckedOnceADay)
 {
+    refresh(State::Finished, 24h * 10);
+    EXPECT_EQ(m_probe->GetRefreshPolicy(), (RefreshPolicy{24h, true}));
+}
+
+
+TEST_F(BtrfsScrubProbeTest, otherStatesAreCheckedMoreOften)
+{
+    const RefreshPolicy frequent{15min, true};
+
+    for (const auto state : {State::Unknown, State::NeverRun, State::Running, State::Interrupted})
+    {
+        refresh(state);
+        EXPECT_EQ(m_probe->GetRefreshPolicy(), frequent);
+    }
+
+    refresh(State::Finished, 24h * 62);
+    EXPECT_EQ(m_probe->GetRefreshPolicy(), frequent);
+
+    // back to normal once scrub is completed
+    refresh(State::Finished);
     EXPECT_EQ(m_probe->GetRefreshPolicy(), (RefreshPolicy{24h, true}));
 }
 
