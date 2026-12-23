@@ -139,4 +139,4 @@ endif()
 set_target_properties(agent PROPERTIES OUTPUT_NAME rdhm-agent)
 
 include(GNUInstallDirs)
-install(TARGETS agent RUNTIME DESTINATION ${CMAKE_INSTALL_SBINDIR})
+install(TARGETS agent RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

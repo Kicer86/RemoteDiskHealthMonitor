@@ -46,7 +46,7 @@ install -Dm644 packaging/conf/agent.conf \
 
 %files
 %license LICENSE
-%{_sbindir}/rdhm-agent
+%{_bindir}/rdhm-agent
 %{_unitdir}/rdhm-agent.service
 %config(noreplace) %{_sysconfdir}/rdhm/agent.conf
 
