@@ -1,7 +1,7 @@
 
 cmake_policy(SET CMP0048 NEW)
 cmake_minimum_required(VERSION 3.16)
-project(RemoteDiscHealthMonitor VERSION 0.3.0)
+project(RemoteDiscHealthMonitor VERSION 0.4.0)
 
 set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
