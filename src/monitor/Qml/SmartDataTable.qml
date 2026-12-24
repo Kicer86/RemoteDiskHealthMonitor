@@ -47,7 +47,7 @@ Item {
                 Layout.fillWidth: true
                 padding: 0
 
-                property bool probeExpanded: true
+                property bool probeExpanded: modelData.health !== HealthEnum.GOOD
 
                 background: Rectangle {
                     color: "transparent"
