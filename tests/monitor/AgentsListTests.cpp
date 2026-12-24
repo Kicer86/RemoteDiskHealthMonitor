@@ -1,6 +1,7 @@
 
 #include <gmock/gmock.h>
 #include <QSignalSpy>
+#include <nlohmann/json.hpp>
 
 #include "AgentsList.hpp"
 #include "IAgentsStatusProviderMock.hpp"
@@ -388,6 +389,37 @@ TEST(AgentsListTest, diskInfoDataReturnsJsonStrings)
     ASSERT_EQ(data.size(), 1);
     // Should be valid JSON, not CSV
     EXPECT_TRUE(data[0].startsWith("{"));
+}
+
+
+TEST(AgentsListTest, diskInfoDataListsProbesFromMostSevere)
+{
+    IAgentsStatusProviderMock statusProvider;
+    AgentsList aal(statusProvider);
+
+    AgentInformation info("Agent", QHostAddress("192.168.1.10"), 1630, AgentInformation::DetectionSource::Hardcoded);
+    EXPECT_CALL(statusProvider, observe(info)).Times(1);
+    aal.addAgent(info);
+
+    const std::vector<ProbeStatus> probes = {
+        {GeneralHealth::GOOD, {{"label", "good 1"}}},
+        {GeneralHealth::UNKNOWN, {{"label", "unknown"}}},
+        {GeneralHealth::CHECK_STATUS, {{"label", "warning 1"}}},
+        {GeneralHealth::BAD, {{"label", "bad"}}},
+        {GeneralHealth::GOOD, {{"label", "good 2"}}},
+        {GeneralHealth::CHECK_STATUS, {{"label", "warning 2"}}},
+    };
+
+    emit statusProvider.diskCollectionChanged(info, {DiskInfo("sda", GeneralHealth::BAD, probes)});
+
+    const QStringList data = aal.index(0, 0).data(AgentsList::AgentDiskInfoDataRole).toStringList();
+    ASSERT_EQ(data.size(), 1);
+
+    std::vector<std::string> labels;
+    for (const auto& probe : nlohmann::json::parse(data[0].toStdString()).at("probes"))
+        labels.push_back(probe.at("label").get<std::string>());
+
+    EXPECT_THAT(labels, testing::ElementsAre("bad", "warning 1", "warning 2", "good 1", "good 2", "unknown"));
 }
 
 

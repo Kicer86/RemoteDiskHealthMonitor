@@ -1,1 +1,2 @@
 - Refresh btrfs scrub status more often when scrub is running or needs attention.
+- Show results of probes reporting problems at the top of the list in monitor.

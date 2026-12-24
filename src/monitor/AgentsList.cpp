@@ -1,5 +1,7 @@
 
+#include <algorithm>
 #include <chrono>
+#include <functional>
 #include <iterator>
 #include <QDebug>
 
@@ -11,6 +13,18 @@
 
 using namespace std::placeholders;
 using namespace std::chrono_literals;
+
+
+namespace
+{
+    // Most severe first. Probes of equal health keep the order set by the agent.
+    std::vector<ProbeStatus> sortedByHealth(std::vector<ProbeStatus> probes)
+    {
+        std::ranges::stable_sort(probes, std::ranges::greater{}, &ProbeStatus::health);
+
+        return probes;
+    }
+}
 
 
 AgentsList::AgentsList(IAgentsStatusProvider& statusProvider, QObject* p)
@@ -149,7 +163,7 @@ QVariant AgentsList::data(const QModelIndex& index, int role) const
                     diskJson["summary"] = disk.GetSummary();
 
                     nlohmann::json probesJson = nlohmann::json::array();
-                    for (const auto& probe : disk.GetProbesStatuses())
+                    for (const auto& probe : sortedByHealth(disk.GetProbesStatuses()))
                     {
                         nlohmann::json probeJson;
                         probeJson["health"] = static_cast<int>(probe.health);
