@@ -8,6 +8,11 @@ namespace
 {
     constexpr std::chrono::seconds maxScrubAge = std::chrono::months(2);
 
+    // A completed, recent scrub only gets older, so there is no need to check it often.
+    // Any other state may change at any time (scrub gets started, finishes or is interrupted).
+    constexpr auto settledRefreshInterval = std::chrono::hours(24);
+    constexpr auto unsettledRefreshInterval = std::chrono::minutes(15);
+
     std::string formatDate(std::chrono::sys_seconds time)
     {
         const std::time_t timestamp = time.time_since_epoch().count();
@@ -49,7 +54,13 @@ BtrfsScrubProbe::BtrfsScrubProbe(BtrfsFilesystem filesystem,
 
 RefreshPolicy BtrfsScrubProbe::GetRefreshPolicy() const
 {
-    return {std::chrono::hours(24), true};
+    const bool settled = m_status.state == BtrfsScrubStatus::State::Finished &&
+                         m_health == GeneralHealth::GOOD;
+
+    if (settled)
+        return {settledRefreshInterval, true};
+
+    return {unsettledRefreshInterval, true};
 }
 
 
